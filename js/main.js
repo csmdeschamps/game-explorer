@@ -23,6 +23,7 @@
       W.initGL($('c'));
       for (const s of W.systems) s.init && s.init();
       W.particles.build();
+      W.post.init();
       const sp = W.world.spawn, P = W.player;
       P.pos = [sp.x, W.world.H(sp.x, sp.z) + 1.7, sp.z]; P.yaw = sp.yaw; P.pitch = -0.04;
       load();
@@ -158,7 +159,7 @@
     W.dt = dt; W.t += dt;
     // adaptive resolution
     acc += dt; frames++;
-    if (acc > 2) { const fps = frames / acc; if (fps < 45 && scale > 0.55) scale -= 0.1; else if (fps > 58 && scale < 1) scale += 0.05; acc = 0; frames = 0; }
+    if (acc > 2) { const fps = frames / acc; if (fps < 45 && fps > 15 && scale > 0.55) scale -= 0.1; else if (fps > 58 && scale < 1) scale += 0.05; acc = 0; frames = 0; }
     resize();
 
     // time of day: lingers around sunrise/sunset; hold T to hasten
@@ -178,7 +179,7 @@
     for (const s of W.systems) s.update && s.update(dt);
     W.audio && W.audio.update && started && W.audio.update(dt);
 
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (W.post.on) W.post.begin(); else { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); }
     gl.clearColor(e.skyHor[0], e.skyHor[1], e.skyHor[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
     for (const s of W.systems) s.opaque && s.opaque();
@@ -188,6 +189,7 @@
     for (const s of W.systems) s.transparent && s.transparent();
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); W.particles.draw();
     gl.depthMask(true); gl.disable(gl.BLEND);
+    if (W.post.on) W.post.end();
 
     if (shot) { shot = false; canvas.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `lanternvale-${seed}.png`; a.click(); }); toast('Picture saved'); }
 

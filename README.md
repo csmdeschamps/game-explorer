@@ -40,6 +40,8 @@ python -m http.server 8765
 | `js/core.js` | RNG, simplex noise, matrices, WebGL and low-poly geometry helpers, instanced meshes |
 | `js/world.js` | Seeded world generation: heightfield, river, lakes, sites, flora, names |
 | `js/render.js` | Day/night lighting, sky (sun, moon, stars, aurora, clouds), terrain, water, flora, GPU particles |
+| `js/grass.js` | GPU-instanced meadow grass with rolling wind gusts |
+| `js/post.js` | HDR pipeline: MSAA, bloom, sun shafts, filmic shoulder, colour grade, vignette, grain |
 | `js/landmarks.js` | Castle-town and festival, elven ruins, shrines, the camp |
 | `js/life.js` | Guardian creatures and ambient wildlife |
 | `js/audio.js` | Generative score and spatial ambience (Web Audio) |

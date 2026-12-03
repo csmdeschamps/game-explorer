@@ -82,7 +82,7 @@ vec3 fogit(vec3 col,vec3 wp){
 vec3 shade(vec3 n,vec3 alb){
   float nd=dot(n,uSunDir);
   float dif=smoothstep(-.15,.75,nd);
-  vec3 amb=mix(uAmb*.55,uAmb,n.y*.5+.5);
+  vec3 amb=mix(uAmb*.7,uAmb*1.05,n.y*.5+.5);
   float rim=pow(1.-max(n.y,0.),3.)*.0;
   return alb*(uSunCol*dif+amb)+rim;
 }
@@ -209,7 +209,7 @@ W.instanced = (geom, maxCount) => {
   const gl = W.gl;
   if (!instProg) instProg = W.program(`
 in vec3 aPos,aNor,aCol; in float aGlow; in vec4 iA,iB,iC;
-out vec3 vN,vW,vC; out float vG;
+out vec3 vN,vW,vC; out float vG,vF;
 void main(){
   float c0=cos(iA.w),s0=sin(iA.w);
   vec3 p=aPos*iB.x;
@@ -219,15 +219,17 @@ void main(){
   vec3 w=iA.xyz+p;
   float k=iB.y*max(aPos.y,0.)*iB.x;
   w.xz+=vec2(sin(uTime*1.3+iA.x*.07+iA.z*.05+aPos.y*.3),cos(uTime*1.07+iA.z*.06+aPos.x*.4))*k;
-  vW=w; vC=aCol*iC.rgb; vG=aGlow*iB.z;
+  vW=w; vC=aCol*iC.rgb; vG=aGlow*iB.z; vF=step(.001,iB.y)*clamp(aPos.y*.2,0.,1.);
   gl_Position=uVP*vec4(w,1);
 }`, `
-in vec3 vN,vW,vC; in float vG; out vec4 o;
+in vec3 vN,vW,vC; in float vG,vF; out vec4 o;
 void main(){
   vec3 n=normalize(vN);
   vec3 c=shade(n,vC);
   c*=.92+.16*vnoise(vW.xz*.7+vW.y);
-  c+=vC*vG*(.35+uNight*1.6);
+  vec3 v=normalize(vW-uCam);
+  c+=vC*uSunCol*vF*(pow(max(dot(v,uSunDir),0.),4.)*1.1+.12);
+  c+=vC*vG*(.4+uNight*2.6);
   o=vec4(fogit(c,vW),1);
 }`);
   const vb = W.buffer(geom.data), ib = gl.createBuffer();

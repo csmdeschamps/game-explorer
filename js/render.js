@@ -213,14 +213,14 @@ void main(){
   vec3 p=aA.xyz; float t=uTime, ph=aPh, ty=aB.w, a=1., s=aA.w;
   if(ty<.5){ a=.25+uNight*1.2+.1*sin(t*2.+ph*7.); }
   else if(ty<1.5){ p+=vec3(sin(t*.37+ph*6.)*3.,sin(t*.9+ph*3.)*1.,cos(t*.31+ph*5.)*3.); a=pow(sin(t*1.7+ph*10.)*.5+.5,3.)*uDusk*1.6; }
-  else if(ty<2.5){ float c=mod(t*1.6+ph*37.,150.); p.y+=c; p.x+=sin(t*.5+ph)*2.+c*.15; a=smoothstep(0.,8.,c)*smoothstep(150.,90.,c)*(.25+uDusk*.9); }
+  else if(ty<2.5){ float c=mod(t*1.6+ph*37.,150.); p.y+=c; p.x+=sin(t*.5+ph)*2.+c*.15; a=smoothstep(0.,8.,c)*smoothstep(150.,90.,c)*(.4+uDusk*2.2); }
   else if(ty<3.5){ float c=mod(t*.9+ph*5.,22.); p.y+=c; p.xz+=vec2(sin(t+ph*4.),cos(t*.8+ph*4.))*1.5; a=sin(c/22.*3.14)*(.35+uNight); }
   else if(ty<4.5){ p+=vec3(t*.9,sin(t*.4+ph)*1.5,t*.4); p=uCam+mod(p-uCam+30.,60.)-30.; a=(1.-length(p-uCam)/30.)*(.55-uNight*.35)*(.5+.5*sin(t+ph*5.)); }
-  else if(ty<5.5){ a=.12+uNight*1.3+.06*sin(t*7.+ph*9.); }
+  else if(ty<5.5){ a=.2+uNight*2.6+.1*sin(t*7.+ph*9.); }
   else { p+=vec3(sin(t*.2+ph*6.)*6.,sin(t*.5+ph*3.)*2.,cos(t*.17+ph*5.)*6.); a=.6+uNight*.6; }
   vec4 cp=uVP*vec4(p,1); gl_Position=cp;
   float d=max(cp.w,.1);
-  gl_PointSize=clamp(s*uScreen/d,0.,96.);
+  gl_PointSize=clamp(s*uScreen/d,ty>1.5&&ty<2.5||ty>4.5&&ty<5.5?2.:0.,96.);
   float fd=1.-exp(-pow(d*uFogDen,1.35)*.8);
   vC=aB.rgb; vA=max(a,0.)*(1.-fd);
 }`, `

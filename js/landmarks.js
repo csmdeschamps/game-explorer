@@ -219,7 +219,7 @@ W.systems.push((() => {
       for (let i = 0; i < 3; i++) { const s = [1, .75, .6][i]; flameBase.push(s); flame.add({ x: fx + (i - 1) * .25, y: fy + .1, z: fz + (i % 2) * .2, yaw: i * 2, scale: s, phase: i * 2, sway: .05, glow: 1 }); }
       flame.upload();
 
-      mesh = W.instanced(g.build(), 1); mesh.add({ x: 0, y: 0, z: 0 }); mesh.upload();
+      mesh = W.instanced(g.build(), 1); mesh.add({ x: 0, y: 0, z: 0, glow: 1 }); mesh.upload();
     },
     update() {
       const t = W.t;
